@@ -2,7 +2,8 @@ name: run grabData.py
 
 on:
   schedule:
-    - cron: '0 13 * * *' # At 09:00 AM
+    - cron: '0 13 * * *' # 13:00 UTC (14:00 MEZ / 15:00 MESZ); GitHub may start it later
+  workflow_dispatch: # allow manual runs from the Actions tab
 
 jobs:
   build:
@@ -10,15 +11,15 @@ jobs:
     steps:
 
       - name: checkout repo content
-        uses: actions/checkout@v2 # checkout the repository content to github runner
+        uses: actions/checkout@v4 # checkout the repository content to github runner
 
       - name: XDTesting Print Directory Structure
         uses: FiorelaCiroku/XDTesting-Print-Directory-Structure@v1.0.2
 
       - name: setup python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v5
         with:
-          python-version: '3.9' # install the python version needed
+          python-version: '3.12' # install the python version needed
 
       - name: install python packages
         run: |
@@ -38,7 +39,7 @@ jobs:
           git diff-index --quiet HEAD || (git commit -a -m "updated stock price" --allow-empty)
 
       - name: push changes
-        uses: ad-m/github-push-action@v0.6.0
+        uses: ad-m/github-push-action@v0.8.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           branch: main
