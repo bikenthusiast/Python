@@ -5,7 +5,7 @@ from plotly.subplots import make_subplots
 from CleanPrice import clean_price
 
 # CSV-Datei einlesen
-df = pd.read_csv("StockInputData.csv", parse_dates=["Date"])
+df = pd.read_csv("InputData/StockInputData.csv", parse_dates=["Date"])
 
 # "Change" Spalte bereinigen
 df["Change"] = pd.to_numeric(

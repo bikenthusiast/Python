@@ -2,43 +2,43 @@ name: run grabData.py
 
 on:
   schedule:
-    - cron: '0 13 * * *' # At 09:00 AM
+    - cron: '0 13 * * *' # 13:00 UTC (14:00 MEZ / 15:00 MESZ); GitHub may start it later
+  workflow_dispatch: # allow manual runs from the Actions tab
+
+permissions:
+  contents: write # needed to push the updated CSV
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest moved to 26.04, which has no Python 3.9 and broke the job
+    runs-on: ubuntu-24.04
     steps:
-
       - name: checkout repo content
-        uses: actions/checkout@v2 # checkout the repository content to github runner
-
-      - name: XDTesting Print Directory Structure
-        uses: FiorelaCiroku/XDTesting-Print-Directory-Structure@v1.0.2
+        uses: actions/checkout@v5
 
       - name: setup python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v6
         with:
-          python-version: '3.9' # install the python version needed
+          python-version: '3.12'
+          cache: pip
 
       - name: install python packages
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: execute py script # run main.py
-        env:
-          SOME_SECRET: ${{ secrets.SOME_SECRET }}
+      - name: execute py script
         run: python Stocks/grabData.py
 
-      - name: commit files
+      - name: commit and push changes
         run: |
-          git config --local user.email "action@github.com"
-          git config --local user.name "GitHub Action"
-          git add -A
-          git diff-index --quiet HEAD || (git commit -a -m "updated stock price" --allow-empty)
-
-      - name: push changes
-        uses: ad-m/github-push-action@v0.6.0
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          branch: main
+          git config user.email "action@github.com"
+          git config user.name "GitHub Action"
+          git add Stocks/InputData/StockInputData.csv
+          if git diff --cached --quiet; then
+            echo "No new stock data"
+          else
+            git commit -m "updated stock price"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
