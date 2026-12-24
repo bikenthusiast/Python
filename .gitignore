@@ -172,3 +172,7 @@ cython_debug/
 
 # PyPI configuration file
 .pypirc
+
+# Private stock holdings (kept local only)
+Stocks/InputData/StockProperty.csv
+Stocks/Analysis/StockAmount.csv
